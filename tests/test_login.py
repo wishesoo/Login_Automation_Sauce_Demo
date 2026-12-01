@@ -70,5 +70,4 @@ def test_login_with_empty_password(login_page):
     login_page.click_login()
 
     assert "Password is required" in login_page.get_error_message()
-    #login automation code
-    
+
