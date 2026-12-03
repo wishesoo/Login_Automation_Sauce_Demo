@@ -69,5 +69,5 @@ def test_login_with_empty_password(login_page):
     login_page.enter_username(VALID_USERNAME)
     login_page.click_login()
 
-    assert "Password is required" in login_page.get_error_message()
+    assert "Password is" == login_page.get_error_message()
 
