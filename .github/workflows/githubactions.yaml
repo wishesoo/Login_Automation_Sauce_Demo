@@ -29,4 +29,11 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run Selenium Tests
-        run: pytest -v --tb=short
+        run: pytest -v --tb=short --html=reports/report.html --self-contained-html
+
+      - name: Upload HTML Test Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Selenium-Test-Report
+          path: reports/report.html
