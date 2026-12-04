@@ -8,7 +8,6 @@ on:
 
 jobs:
   selenium-tests:
-
     runs-on: ubuntu-latest
 
     env:
@@ -29,6 +28,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Create Reports Directory
+        run: mkdir -p reports
+
       - name: Run Selenium Tests
         run: pytest -v --tb=short --html=reports/report.html --self-contained-html
 
@@ -38,3 +40,33 @@ jobs:
         with:
           name: Selenium-Test-Report
           path: reports/report.html
+          if-no-files-found: ignore
+
+      - name: Send HTML Report via Gmail
+        if: always() && hashFiles('reports/report.html') != ''
+        uses: dawidd6/action-send-mail@v23
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+
+          username: ${{ secrets.GMAIL }}
+          password: ${{ secrets.GMAIL_PASSWORD }}
+
+          subject: "SauceDemo Selenium Test Report - ${{ job.status }}"
+          to: ${{ secrets.MAIL_TO }}
+          from: ${{ secrets.GMAIL }}
+
+          body: |
+            Hello,
+
+            Your SauceDemo Selenium automation execution is complete.
+
+            Workflow status: ${{ job.status }}
+
+            Please find the HTML test report attached.
+
+            Regards,
+            Selenium Automation
+
+          attachments: reports/report.html
